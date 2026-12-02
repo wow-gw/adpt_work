@@ -3,7 +3,7 @@
 Epais · Foodology · FULLY · OBgE 미국 틱톡샵 운영 업무와 매출 성과를 월별로 정리한 저장소입니다.
 
 - 기간: 2026년 7월 ~ 11월 (정리 완료), 12월 (플래닝)
-- 출처: Euka 대시보드(매출·광고), Slack 업무 메시지, Claude 작업 세션
+- 출처: Euka 대시보드(매출·광고), Slack 업무 메시지, Claude Code 작업 세션·git 커밋(adapt-dashboard), Claude 데스크톱 세션
 - 실시간 트래커: https://claude.ai/artifact/Krb49TvorhXMUWboxGYBY9 (claude.ai에서만 저장 기능 동작)
 
 ## 월별 문서
@@ -16,6 +16,24 @@ Epais · Foodology · FULLY · OBgE 미국 틱톡샵 운영 업무와 매출 성
 | 10월 | BFCM 가격·광고 계획, 서밋 인사이트 확산 | [2026-10.md](months/2026-10.md) |
 | 11월 | BFCM 실행, LIVE·캠페인 판단, 업무 트래커 도입 | [2026-11.md](months/2026-11.md) |
 | 12월 | 플래닝 | [2026-12-plan.md](months/2026-12-plan.md) |
+
+## 개발 요약 (Claude Code)
+
+업무 대부분을 Claude Code로 진행했습니다. 팀 대시보드(adapt-us-dashboard, Cloudflare Pages + Functions + KV)를 직접 개발·운영했고, 분석·기획 문서도 Claude Code 세션에서 만들었습니다.
+
+| 월 | 커밋 | 주요 개발 |
+|---|---:|---|
+| 7월 | 21 | 어필/매출분석 대시보드, 매출 KPI 시뮬레이터 |
+| 8월 | 67 | GMV Max·유가 진단 허브, Creative Boost 모니터, 데일리 슬랙 리포트(GitHub Actions), **TTS Console 신설** |
+| 9월 | 21 | 크리에이터 14일 챌린지(운영판·공개판), OBgE 재고 운영판, VAAS 리더보드 |
+| 10월 | 43 | 챌린지 v2, 월 마감 예상·KPI·제휴 주문 원장, 데일리 스냅샷 슬랙 발송, **TTS 트래커 / Quest Tracker** |
+| 11월 | 101 | 제품별 지표·가이드라인 성과, **BFCM 모니터**, FULLY UK 콘솔, 금요일 요약·Top 3·매출 요약, 마케팅 계정 탭(TikTok API), 트래커 브리핑 DM 봇 |
+| 12월 (1~2일) | 41 | 번들 체크, My Quest·파트장 픽, 05 LIVE 탭, 핵심업무·루틴, 스툴미팅 보드, 8단계 업적 |
+| **합계** | **294** | 자동 데이터 커밋 제외, 본인 커밋 기준 |
+
+운영 중인 도구: TTS Console(8/25~) · 데일리 슬랙 리포트/스냅샷(8/24~) · 챌린지 운영판(9/2~) · VAAS 리더보드(9/30~) · TTS 트래커/Quest Tracker(10/29~) · BFCM 모니터(11/12~) · 트래커 브리핑 DM(11/25~)
+
+> 10월 중순 이전 Claude Code 세션 로그는 이 PC에 남아 있지 않아, 해당 기간은 git 커밋 기록으로 정리했습니다.
 
 ## 매출 성과 요약 (4개 브랜드 합계)
 
