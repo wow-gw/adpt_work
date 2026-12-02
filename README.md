@@ -6,7 +6,7 @@ Epais · Foodology · FULLY · OBgE 미국 틱톡샵 운영 업무와 매출 성
 - 출처: Euka 대시보드(매출·광고), Slack 업무 메시지, Claude Code 작업 세션·git 커밋(adapt-dashboard), Claude 데스크톱 세션
 - 실시간 트래커: https://claude.ai/artifact/Krb49TvorhXMUWboxGYBY9 (claude.ai에서만 저장 기능 동작)
 - 포트폴리오: https://wow-gw.github.io/adpt_work/
-- 데일리 트래커 (Daily Quest): https://wow-gw.github.io/adpt_work/daily/ (이 브라우저에 저장)
+- 업무 트래커 (Quest Log · 일/주/월/분기, 브랜드별 운영, 팀원 관리, 보고): https://wow-gw.github.io/adpt_work/daily/ (이 브라우저에 저장)
 
 ## 월별 문서
 
