@@ -6,7 +6,7 @@ Epais · Foodology · FULLY · OBgE 미국 틱톡샵 운영 업무와 매출 성
 - 출처: Euka 대시보드(매출·광고), Slack 업무 메시지, Claude Code 작업 세션·git 커밋(adapt-dashboard), Claude 데스크톱 세션
 - 실시간 트래커: https://claude.ai/artifact/Krb49TvorhXMUWboxGYBY9 (claude.ai에서만 저장 기능 동작)
 - 포트폴리오 (성과 리포트): https://wow-gw.github.io/adpt_work/
-- 업무 트래커 (Quest Log · 월간/주간/일간, 업무 분류·협업·소요 시간, 브랜드별 운영, 팀원 관리, 보고): https://wow-gw.github.io/adpt_work/daily/ (이 브라우저에 저장)
+- 업무 트래커 (Quest Log · 할 일, 멘션 인박스, 캘린더, 보고): https://claude.ai/artifact/TrEVcd1JxA1NmKDEtagPAc (기록은 여기에 저장). https://wow-gw.github.io/adpt_work/daily/ 로 열어도 이곳으로 이동합니다. 브라우저 저장 버전은 `?local`을 붙여 엽니다.
 
 ## 월별 문서
 
@@ -18,6 +18,15 @@ Epais · Foodology · FULLY · OBgE 미국 틱톡샵 운영 업무와 매출 성
 | 10월 | BFCM 가격·광고 계획, 서밋 인사이트 확산 | [2026-10.md](months/2026-10.md) |
 | 11월 | BFCM 실행, LIVE·캠페인 판단, 업무 트래커 도입 | [2026-11.md](months/2026-11.md) |
 | 12월 | 플래닝 | [2026-12-plan.md](months/2026-12-plan.md) |
+
+## 주간 기록
+
+Quest Log 기록을 매주 토요일 자동으로 정리합니다. 개인 이름과 회의 노트 내용은 뺍니다.
+
+| 주 | 기간 | 완료 | 문서 |
+|---|---|---:|---|
+| W50 | 12/7 ~ 12/13 | 18/24 | [2026-W50.md](weeks/2026-W50.md) |
+| W49 | 11/30 ~ 12/6 | 8/8 | [2026-W49.md](weeks/2026-W49.md) |
 
 ## 개발 요약 (Claude Code)
 
