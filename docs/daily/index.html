@@ -13,7 +13,7 @@ if(location.hostname==="wow-gw.github.io"&&!/[?&]local\b/.test(location.search))
 </head>
 <body>
 <title>Quest Log</title>
-<meta name="claude:search" content="Quest Log is a personal work tracker with daily, weekly and monthly quests, routines, per-brand checklists, team follow-ups and an auto-built report. It also has a Slack mention inbox: new mentions show up as a counter and a dashboard card, refresh every few minutes, and can be answered straight into the Slack thread. Similar to a to-do list plus a triage inbox.">
+<meta name="claude:search" content="Quest Log is a personal work tracker with daily, weekly and monthly quests, routines, per-brand checklists, team follow-ups and an auto-built report. It also has a Slack mention inbox: new mentions show up as a counter and a dashboard card, refresh every few minutes, and can be answered straight into the Slack thread. Similar to a to-do list plus a triage inbox. Clicking a task opens its links and a short memo.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications"]}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -193,6 +193,22 @@ main{padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px)
 .spill.doing{background:var(--teal-soft);color:var(--teal)}
 .spill.wait{background:var(--star-soft);color:#a96a12}
 .spill.hold{background:var(--hover);color:var(--mut)}
+.row .tt.open-able{cursor:pointer}
+.row .tt.open-able:hover{color:var(--teal)}
+.row .meta .has{color:var(--teal);font-weight:600}
+.detail{background:var(--hover);border-top:1px solid var(--line)}
+.detail .row{border-top:0}
+.dpanel{padding:2px 20px 14px 54px;display:grid;gap:10px}
+.dpanel textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;background:var(--card);font-size:14px;line-height:1.5}
+.dpanel .lk{display:flex;flex-wrap:wrap;gap:6px}
+.dpanel .lk a{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px;color:var(--teal);text-decoration:none}
+.dpanel .lk a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+.dpanel .lk a:hover span{text-decoration:underline}
+.dpanel .lk button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;border-radius:99px}
+.dpanel .lk button:hover{color:var(--down);background:var(--hover)}
+.dpanel .ladd{display:flex;gap:6px}
+.dpanel .ladd input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:var(--card);font-size:14px}
+.dpanel .dst{font-size:12px;color:var(--mut)}
 .editing{background:var(--hover);border-top:1px solid var(--line)}
 .editing .row{border-top:0}
 .editor{padding:0 20px 12px 54px;display:grid;gap:8px}
@@ -605,7 +621,7 @@ textarea.rep{display:block;width:calc(100% - 40px);margin:0 20px;min-height:420p
 
   /* ---------- state ---------- */
   let db=null,canWrite=true,view="dashboard",scale="d",ref=today(),showCarry=false;
-  let todos=[],days={},members=[],editTask=null,filterCat="",todosReady=false;
+  let todos=[],days={},members=[],editTask=null,filterCat="",todosReady=false,openTask=null,memoDraft=null;
   /* ---------- 자동 태그: 내가 전에 단 태그를 먼저 배우고, 없으면 키워드 규칙 ---------- */
   const RULES={
     brand:[["Epais",/에이페|epais|아이래쉬|래시|블랙\s?세럼|에센셜\s?세럼|스칼프|아이브로우/i],["Foodology",/푸드올로지|foodology|쾌변|젤리|드링크\s?믹스|프로바이오|레드\s?태블릿/i],
@@ -668,7 +684,9 @@ textarea.rep{display:block;width:calc(100% - 40px);margin:0 20px;min-height:420p
     const c=el("input","chk");c.type="checkbox";c.checked=!!t.done;c.disabled=!canWrite;
     c.setAttribute("aria-label",(t.done?"완료 취소: ":"완료로 표시: ")+(t.title||""));
     c.addEventListener("change",async()=>{const ok=await upd(t.id,c.checked?{done:true,doneAt:new Date().toISOString()}:{done:false,doneAt:null});if(ok&&c.checked)toast((t.title||"").slice(0,24));});
-    const main=el("div");main.appendChild(el("div","tt",t.title||"(제목 없음)"));
+    const canOpen=!o.compact&&!o.carry;const main=el("div"),tt=el("div","tt"+(canOpen?" open-able":""),t.title||"(제목 없음)");main.appendChild(tt);
+    if(canOpen){tt.setAttribute("role","button");tt.tabIndex=0;tt.setAttribute("aria-expanded",openTask===t.id?"true":"false");tt.title="눌러서 링크 · 메모 보기";
+      const tog=()=>{openTask=openTask===t.id?null:t.id;render();};tt.addEventListener("click",tog);tt.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tog();}});}
     const meta=el("div","meta");
     if(!o.noBrand){const ch=el("span","chip",safeBrand(t.brand));ch.style.setProperty("--c",BC[safeBrand(t.brand)]);meta.appendChild(ch);}
     if(t.cat)meta.appendChild(el("span","tag cat",t.cat));
@@ -677,6 +695,7 @@ textarea.rep{display:block;width:calc(100% - 40px);margin:0 20px;min-height:420p
     if(t.effort)meta.appendChild(el("span",null,"⏱ "+t.effort));
     if(t.status&&!t.done)meta.appendChild(el("span","spill "+(SCLS[t.status]||"hold"),t.status));
     if(t.owner&&!o.noOwner)meta.appendChild(el("span",null,"👤 "+memberName(t.owner)));
+    {const nl=(t.links||[]).length;if(nl)meta.appendChild(el("span","has","🔗 "+nl));if(String(t.memo||"").trim())meta.appendChild(el("span","has","📝 메모"));}
     if(o.showScope)meta.appendChild(el("span",null,ADJ[sc]+" · "+pLabel(sc,t.date,true)));
     if(o.carry)meta.appendChild(el("span","carrytag",pLabel(sc,t.date,true)+"부터 밀림"));
     else if(t.from&&t.from!==t.date)meta.appendChild(el("span","carrytag",pLabel(sc,t.from,true)+"에서 이월"));
@@ -700,7 +719,50 @@ textarea.rep{display:block;width:calc(100% - 40px);margin:0 20px;min-height:420p
     }
     row.append(c,main,acts);
     if(editTask&&editTask.id===t.id&&!o.carry&&!o.noActs&&canWrite){const w=el("div","editing");w.append(row,editorFor(t));return w;}
+    if(canOpen&&openTask===t.id){const w=el("div","detail");w.append(row,detailFor(t));return w;}
     return row;
+  }
+  /* 할 일 상세: 링크 + 메모 (제목을 누르면 열림) */
+  const safeUrl=u=>{u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u)){if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))u="https://"+u;else return"";}try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:"";}catch(e){return"";}};
+  const linkName=u=>{try{const x=new URL(u),h=x.hostname.replace(/^www\./,"");
+    const known=[[/slack\.com$/,"Slack"],[/notion\.(so|site)$/,"Notion"],[/docs\.google\.com$/,x.pathname.startsWith("/spreadsheets")?"Google 시트":x.pathname.startsWith("/presentation")?"Google 슬라이드":"Google 문서"],[/drive\.google\.com$/,"Google 드라이브"],[/figma\.com$/,"Figma"],[/github\.com$/,"GitHub"],[/claude\.ai$/,"Claude"],[/tiktok\.com$/,"TikTok"],[/euka\.ai$/,"Euka"]];
+    for(const[r,n]of known)if(r.test(h))return n;return h+(x.pathname.length>1?x.pathname.slice(0,24):"");}catch(e){return u;}};
+  function detailFor(t){
+    const box=el("div","dpanel"),links=Array.isArray(t.links)?t.links.filter(l=>l&&safeUrl(l.url)):[];
+    const st=el("span","dst",!canWrite?"읽기 전용":memoDraft&&memoDraft.id===t.id&&memoDraft.saved?"저장됨 ✓":"메모는 입력하면 자동 저장돼요.");
+    // 링크
+    const lk=el("div","lk");
+    links.forEach((l,i)=>{const a=el("a");a.href=safeUrl(l.url);a.target="_blank";a.rel="noopener";a.title=l.url;a.append("🔗 ",el("span",null,l.label||linkName(l.url)));
+      if(canWrite){const x=el("button",null,"×");x.type="button";x.setAttribute("aria-label","링크 삭제: "+(l.label||linkName(l.url)));
+        x.addEventListener("click",async e=>{e.preventDefault();e.stopPropagation();const nx=links.filter((_,j)=>j!==i);await upd(t.id,{links:nx});});a.appendChild(x);}
+      lk.appendChild(a);});
+    if(links.length)box.appendChild(lk);
+    if(canWrite){
+      const f=el("form","ladd"),inp=el("input"),b=el("button","btn line sm","링크 추가");inp.type="text";inp.placeholder="세부 내용 링크 붙여넣기 (Slack, Notion, 시트 등)";inp.setAttribute("aria-label","링크 주소");b.type="submit";
+      f.append(inp,b);
+      f.addEventListener("submit",async e=>{e.preventDefault();const parts=inp.value.split(/\s+/).map(safeUrl).filter(Boolean);
+        if(!parts.length){st.textContent="http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.";inp.focus();return;}
+        const nx=links.concat(parts.filter(u=>!links.some(l=>l.url===u)).map(u=>({url:u})));
+        if(await upd(t.id,{links:nx.slice(0,20)})){st.textContent="링크를 추가했어요.";}});
+      inp.addEventListener("paste",()=>setTimeout(()=>{if(safeUrl(inp.value)&&!/\s/.test(inp.value.trim()))f.requestSubmit();},0));
+      box.appendChild(f);}
+    // 메모
+    const ta=el("textarea");ta.placeholder="간단한 메모 (해야 할 세부 내용, 진행 상황 등)";ta.setAttribute("aria-label","메모: "+(t.title||""));ta.readOnly=!canWrite;
+    const draft=memoDraft&&memoDraft.id===t.id;ta.value=draft?memoDraft.val:String(t.memo||"");
+    let tmr=null;
+    const save=async()=>{clearTimeout(tmr);if(!memoDraft||memoDraft.id!==t.id)return;const v=memoDraft.val;
+      if(v===String(t.memo||"")){memoDraft.saved=true;return;}
+      const ok=await upd(t.id,{memo:v});st.textContent=ok?"저장됨 · "+new Date().toTimeString().slice(0,5):"저장하지 못했어요.";if(ok&&memoDraft&&memoDraft.id===t.id&&memoDraft.val===v)memoDraft.saved=true;};
+    ta.addEventListener("input",()=>{memoDraft={id:t.id,val:ta.value,focus:true,s:ta.selectionStart,e:ta.selectionEnd};st.textContent="입력 중…";clearTimeout(tmr);tmr=setTimeout(save,800);});
+    ta.addEventListener("keyup",()=>{if(memoDraft&&memoDraft.id===t.id){memoDraft.s=ta.selectionStart;memoDraft.e=ta.selectionEnd;}});
+    ta.addEventListener("blur",()=>{if(memoDraft&&memoDraft.id===t.id){memoDraft.focus=false;save();}});
+    ta.addEventListener("focus",()=>{if(memoDraft&&memoDraft.id===t.id)memoDraft.focus=true;});
+    if(draft&&memoDraft.focus)setTimeout(()=>{ta.focus();try{ta.setSelectionRange(memoDraft.s,memoDraft.e);}catch(e){}},0);
+    if(draft&&memoDraft.saved&&!memoDraft.focus&&memoDraft.val===String(t.memo||""))memoDraft=null;
+    const ft=el("div","ladd");const cl=el("button","btn line sm","닫기");cl.type="button";cl.addEventListener("click",async()=>{await save();memoDraft=null;openTask=null;render();});
+    ft.style.justifyContent="space-between";ft.style.alignItems="center";ft.append(st,cl);
+    box.append(ta,ft);
+    return box;
   }
   function editorFor(t){
     const d=editTask.draft,box=el("form","editor");
